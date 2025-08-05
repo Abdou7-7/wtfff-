@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Happy Birthday X - Pink Matrix</title>
+  <style>
+    html, body {
+      margin: 0; padding: 0;
+      height: 100%;
+      background: black;
+      overflow: hidden;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      user-select: none;
+    }
+
+    canvas {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+    }
+
+    #countdown {
+      position: fixed;
+      top: 40%;
+      width: 100%;
+      text-align: center;
+      font-size: 150px;
+      font-weight: 900;
+      color: #ff66cc; /* وردي فاتح */
+      text-shadow: 0 0 12px #ff66cc, 0 0 30px #ff33aa;
+      opacity: 1;
+      transform: scale(1);
+      transition: opacity 1s ease, transform 1s ease;
+      z-index: 10;
+    }
+
+    #message {
+      position: fixed;
+      top: 30%;
+      width: 100%;
+      text-align: center;
+      color: #ff33aa; /* وردي متوسط */
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 1.5s ease, transform 1.5s ease;
+      z-index: 10;
+      pointer-events: none;
+    }
+
+    #message.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    #message h1 {
+      font-size: 80px;
+      margin: 0 0 15px 0;
+      font-weight: 900;
+      text-shadow:
+        0 0 8px #ff33aa,
+        0 0 20px #ff66cc,
+        0 0 30px #ff00ff;
+    }
+
+    #message p {
+      font-size: 26px;
+      margin: 0;
+      font-weight: 600;
+      color: #ff99dd; /* وردي فاتح */
+      text-shadow: 0 0 10px #ff99dd;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="matrix"></canvas>
+  <div id="countdown">3</div>
+  <div id="message">
+    <h1>Happy Birthday X</h1>
+    <p>from: Abdou</p>
+  </div>
+
+  <script>
+    // Matrix effect in pink shades
+    const canvas = document.getElementById('matrix');
+    const ctx = canvas.getContext('2d');
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+
+    const letters = '01';
+    const fontSize = 14;
+    const columns = Math.floor(canvas.width / fontSize);
+    const drops = new Array(columns).fill(1);
+
+    function getPinkShade(alpha) {
+      // return rgba pink with varying alpha for depth effect
+      return `rgba(255, 102, 204, ${alpha})`;
+    }
+
+    function drawMatrix() {
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.05)';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.font = fontSize + 'px monospace';
+
+      for(let i = 0; i < drops.length; i++) {
+        const text = letters.charAt(Math.floor(Math.random() * letters.length));
+        // vary alpha for fading effect per drop position
+        const alpha = Math.min(1, drops[i] / canvas.height * 10);
+        ctx.fillStyle = getPinkShade(alpha);
+        ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+
+        if(drops[i] * fontSize > canvas.height && Math.random() > 0.975) {
+          drops[i] = 0;
+        }
+        drops[i]++;
+      }
+    }
+
+    setInterval(drawMatrix, 33);
+
+    // Countdown logic with transitions
+    let count = 3;
+    const countdownEl = document.getElementById('countdown');
+    const messageEl = document.getElementById('message');
+
+    function fadeOut(element, duration = 1000) {
+      element.style.transition = `opacity ${duration}ms ease, transform ${duration}ms ease`;
+      element.style.opacity = 0;
+      element.style.transform = 'scale(0.7)';
+    }
+
+    function fadeInMessage() {
+      messageEl.classList.add('visible');
+    }
+
+    function animateCountdown() {
+      if(count > 0) {
+        countdownEl.textContent = count;
+        // pulse animation
+        countdownEl.style.transform = 'scale(1.3)';
+        setTimeout(() => {
+          countdownEl.style.transform = 'scale(1)';
+        }, 500);
+        count--;
+        setTimeout(animateCountdown, 1000);
+      } else {
+        fadeOut(countdownEl, 1200);
+        setTimeout(() => {
+          countdownEl.style.display = 'none';
+          fadeInMessage();
+        }, 1300);
+      }
+    }
+
+    animateCountdown();
+
+    // Handle window resize
+    window.addEventListener('resize', () => {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    });
+  </script>
+</body>
+</html>
+
